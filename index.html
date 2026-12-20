@@ -98,7 +98,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gear{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .gear svg{transition:transform .35s ease}
 .gear:active svg{transform:rotate(60deg)}
-#score{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:62px;line-height:1;background:linear-gradient(90deg,#ff2f86,#ff9d00,#ffe100,#00e07a,#00c2ff,#8a4dff,#ff2f86);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.35);filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:rb 6s linear infinite;transform-origin:50% 60%}
+#score{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:min(20vw,84px);white-space:nowrap;line-height:1;background:linear-gradient(90deg,#ff2f86,#ff9d00,#ffe100,#00e07a,#00c2ff,#8a4dff,#ff2f86);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.35);filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:rb 6s linear infinite;transform-origin:50% 60%}
 #score::after{content:none}
 #score.bump{animation:rb 6s linear infinite,bump .28s cubic-bezier(.2,1.8,.4,1)}
 #scoreWrap{filter:drop-shadow(0 3px 0 rgba(0,0,0,.28))}
@@ -178,11 +178,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 
 <style>
-#result .card{background:linear-gradient(#5a3fb8,#3a2585);text-align:center}
-#result .big{font-size:58px;font-weight:700;line-height:1.05;background:linear-gradient(90deg,#ff7ac0,#ffd36b,#6ff0b0,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#result .card{background:linear-gradient(#5a3fb8,#3a2585);text-align:center;width:min(90vw,380px);max-height:calc(100vh - 40px - var(--safe-t) - var(--safe-b));overflow-y:auto;padding:12px 18px 16px}
+#result{padding:calc(16px + var(--safe-t)) 0 calc(16px + var(--safe-b))}
+#nickM{z-index:34}#rank{z-index:32}
+#result .big{font-size:58px;white-space:nowrap;padding:0 6px;font-weight:700;line-height:1.05;background:linear-gradient(90deg,#ff7ac0,#ffd36b,#6ff0b0,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #result .lab{font-family:Jua;font-size:16px;opacity:.8}
 #rNew{display:none;color:#ffd23a;font-size:20px;font-weight:700;margin:4px 0;animation:bump 1s infinite}
-#rTrophy{width:120px;height:110px;margin:4px auto}
+#rTrophy{width:min(96px,22vw);height:min(88px,20vw);margin:2px auto}
+@media (max-height:740px){#rTrophy{display:none}}
 #rPct{font-family:Jua;font-size:18px;color:#bfe8ff;margin:6px 0}
 </style>
 <style>
@@ -287,6 +290,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 </style>
 <style>
+#rRank.rkCta{display:inline-block;margin:6px auto 0;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#ffe27a;cursor:pointer;pointer-events:auto}
 .hgear{position:absolute;right:14px;top:calc(12px + var(--safe-t));width:48px;height:48px;border-radius:14px;background:rgba(0,20,90,.28);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
 .lgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
 .lgb{height:42px;border-radius:10px;background:rgba(0,0,0,.2);font:600 14px Fredoka,Jua,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .1s}
@@ -308,7 +312,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 {
 
 /* ================= 언어 ================= */
-const I18N={"획득한 코인":{"en":"Coins earned","ja":"獲得コイン","zh":"获得金币"},"보유":{"en":"Total","ja":"所持","zh":"持有"},"+{0} 코인":{"en":"+{0} coins","ja":"+{0} コイン","zh":"+{0} 金币"},"큐브 크래시": {"en": "BLOCK PUZZLE", "ja": "キューブクラッシュ", "zh": "方块粉碎"}, "화면을 터치하세요": {"en": "Tap to start", "ja": "タップしてスタート", "zh": "点击开始"}, "어드벤처": {"en": "Adventure", "ja": "アドベンチャー", "zh": "冒险"}, "클래식": {"en": "Classic", "ja": "クラシック", "zh": "经典"}, "랭킹": {"en": "Ranking", "ja": "ランキング", "zh": "排行榜"}, "레벨을 깨면 성이 한 칸씩 채워져요": {"en": "Each cleared level fills one block of the castle", "ja": "レベルをクリアすると城が1マスずつ埋まります", "zh": "每通过一关，城堡就填满一格"}, "연속 클리어 ": {"en": "Win streak ", "ja": "連続クリア ", "zh": "连续通关 "}, "설정": {"en": "Settings", "ja": "設定", "zh": "设置"}, "효과음": {"en": "Sound", "ja": "効果音", "zh": "音效"}, "배경음악": {"en": "Music", "ja": "BGM", "zh": "背景音乐"}, "진동": {"en": "Vibration", "ja": "振動", "zh": "振动"}, "언어": {"en": "Language", "ja": "言語", "zh": "语言"}, "홈": {"en": "Home", "ja": "ホーム", "zh": "主页"}, "다시 하기": {"en": "Replay", "ja": "もう一度", "zh": "再玩一次"}, "이어서 할까요?": {"en": "Continue?", "ja": "続けますか？", "zh": "要继续吗？"}, "포기하면 점수가 사라져요": {"en": "Your score is lost if you give up", "ja": "あきらめるとスコアが消えます", "zh": "放弃的话分数会消失"}, "포기하면 레벨에 실패해요": {"en": "Give up and the level fails", "ja": "あきらめるとレベル失敗です", "zh": "放弃的话本关失败"}, "이어하기": {"en": "Continue", "ja": "続ける", "zh": "继续"}, "이어하기 (첫 1회 무료)": {"en": "Continue (first one free)", "ja": "続ける（初回無料）", "zh": "继续（首次免费）"}, "이어하기 (코인 {0})": {"en": "Continue ({0} coins)", "ja": "続ける（コイン{0}）", "zh": "继续（{0} 金币）"}, "처음 한 번만 무료예요 · 부활은 판당 1번": {"en": "Only your first revive is free · 1 revive per game", "ja": "無料は最初の1回だけ・復活は1ゲーム1回", "zh": "仅首次免费 · 每局只能复活1次"}, "코인이 부족해요 (보유 {0})": {"en": "Not enough coins (you have {0})", "ja": "コインが足りません（所持 {0}）", "zh": "金币不足（持有 {0}）"}, "보유 코인 {0}": {"en": "You have {0} coins", "ja": "所持コイン {0}", "zh": "持有金币 {0}"}, " · 부활은 판당 1번": {"en": " · 1 revive per game", "ja": "・復活は1ゲーム1回", "zh": " · 每局只能复活1次"}, "괜찮아요": {"en": "No thanks", "ja": "やめておく", "zh": "不用了"}, "아쉬워요!": {"en": "So close!", "ja": "おしい！", "zh": "好可惜！"}, "다시 도전해 보세요": {"en": "Give it another try", "ja": "もう一度挑戦しよう", "zh": "再挑战一次吧"}, "연속 클리어가 0으로 돌아갔어요": {"en": "Your win streak was reset to 0", "ja": "連続クリアが0に戻りました", "zh": "连续通关已归零"}, "다시 도전": {"en": "Try again", "ja": "再挑戦", "zh": "再次挑战"}, "지도로": {"en": "Map", "ja": "マップへ", "zh": "返回地图"}, "+{0} 코인 획득": {"en": "+{0} coins", "ja": "+{0} コイン獲得", "zh": "获得 +{0} 金币"}, "게임 오버": {"en": "Game Over", "ja": "ゲームオーバー", "zh": "游戏结束"}, "점수": {"en": "Score", "ja": "スコア", "zh": "分数"}, "신기록!": {"en": "New record!", "ja": "新記録！", "zh": "新纪录！"}, "{0}%의 플레이어보다 잘했어요!": {"en": "Better than {0}% of players!", "ja": "{0}%のプレイヤーより上手！", "zh": "超过了{0}%的玩家！"}, "최고 기록 {0}": {"en": "Best {0}", "ja": "ベスト {0}", "zh": "最高纪录 {0}"}, "전체 랭킹 {0}위": {"en": "Global rank #{0}", "ja": "総合ランキング {0}位", "zh": "总排名第{0}名"}, "플레이어": {"en": "Player", "ja": "プレイヤー", "zh": "玩家"}, "닉네임 없음": {"en": "No nickname", "ja": "ニックネーム未設定", "zh": "未设置昵称"}, "{0} · 최고 {1}": {"en": "{0} · Best {1}", "ja": "{0}・ベスト {1}", "zh": "{0} · 最高 {1}"}, "불러오는 중…": {"en": "Loading…", "ja": "読み込み中…", "zh": "加载中…"}, "랭킹 서버에 아직 연결되지 않았어요": {"en": "Can't reach the ranking server yet", "ja": "ランキングサーバーにまだ接続できません", "zh": "暂时无法连接排行榜服务器"}, "랭킹을 불러오지 못했어요": {"en": "Couldn't load the ranking", "ja": "ランキングを読み込めませんでした", "zh": "排行榜加载失败"}, "이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요": {"en": "Online ranking isn't available here, so only your records are shown", "ja": "ここではオンラインランキングが使えないため自分の記録だけ表示します", "zh": "此处无法使用在线排行榜，只显示你的记录"}, "실시간 · {0}명": {"en": "Live · {0} players", "ja": "リアルタイム・{0}人", "zh": "实时 · {0}人"}, " · 이 계정은 보기만 가능": {"en": " · view only", "ja": "・閲覧のみ", "zh": " · 仅可查看"}, "아직 기록이 없어요": {"en": "No records yet", "ja": "まだ記録がありません", "zh": "还没有记录"}, "아직 아무도 없어요. 첫 기록을 남겨보세요!": {"en": "Nobody yet. Be the first!", "ja": "まだ誰もいません。最初の記録を残そう！", "zh": "还没有人。来留下第一条记录吧！"}, "성 {0} · {1}/{2} 칸": {"en": "Castle {0} · {1}/{2}", "ja": "城 {0}・{1}/{2}", "zh": "城堡 {0} · {1}/{2}"}, "실시간 랭킹": {"en": "Live Ranking", "ja": "リアルタイムランキング", "zh": "实时排行榜"}, "닉네임": {"en": "Nickname", "ja": "ニックネーム", "zh": "昵称"}, "닉네임 정하기": {"en": "Choose a nickname", "ja": "ニックネームを決める", "zh": "设置昵称"}, "최대 10자": {"en": "Up to 10 characters", "ja": "10文字まで", "zh": "最多10个字"}, "저장": {"en": "Save", "ja": "保存", "zh": "保存"}, "랭킹에 이 이름으로 올라가요": {"en": "This name appears on the ranking", "ja": "この名前でランキングに載ります", "zh": "排行榜上会显示这个名字"}, "목표 점수": {"en": "Target score", "ja": "目標スコア", "zh": "目标分数"}, "목표 수집": {"en": "Collect", "ja": "目標収集", "zh": "收集目标"}, "뒤로": {"en": "Back", "ja": "戻る", "zh": "返回"}, "닫기": {"en": "Close", "ja": "閉じる", "zh": "关闭"}};
+const I18N={"닉네임을 정하고 랭킹에 올리기 ›":{"en":"Set a nickname to join the ranking ›","ja":"ニックネームを決めてランキングに参加 ›","zh":"设置昵称加入排行榜 ›"},"획득한 코인":{"en":"Coins earned","ja":"獲得コイン","zh":"获得金币"},"보유":{"en":"Total","ja":"所持","zh":"持有"},"+{0} 코인":{"en":"+{0} coins","ja":"+{0} コイン","zh":"+{0} 金币"},"큐브 크래시": {"en": "BLOCK PUZZLE", "ja": "キューブクラッシュ", "zh": "方块粉碎"}, "화면을 터치하세요": {"en": "Tap to start", "ja": "タップしてスタート", "zh": "点击开始"}, "어드벤처": {"en": "Adventure", "ja": "アドベンチャー", "zh": "冒险"}, "클래식": {"en": "Classic", "ja": "クラシック", "zh": "经典"}, "랭킹": {"en": "Ranking", "ja": "ランキング", "zh": "排行榜"}, "레벨을 깨면 성이 한 칸씩 채워져요": {"en": "Each cleared level fills one block of the castle", "ja": "レベルをクリアすると城が1マスずつ埋まります", "zh": "每通过一关，城堡就填满一格"}, "연속 클리어 ": {"en": "Win streak ", "ja": "連続クリア ", "zh": "连续通关 "}, "설정": {"en": "Settings", "ja": "設定", "zh": "设置"}, "효과음": {"en": "Sound", "ja": "効果音", "zh": "音效"}, "배경음악": {"en": "Music", "ja": "BGM", "zh": "背景音乐"}, "진동": {"en": "Vibration", "ja": "振動", "zh": "振动"}, "언어": {"en": "Language", "ja": "言語", "zh": "语言"}, "홈": {"en": "Home", "ja": "ホーム", "zh": "主页"}, "다시 하기": {"en": "Replay", "ja": "もう一度", "zh": "再玩一次"}, "이어서 할까요?": {"en": "Continue?", "ja": "続けますか？", "zh": "要继续吗？"}, "포기하면 점수가 사라져요": {"en": "Your score is lost if you give up", "ja": "あきらめるとスコアが消えます", "zh": "放弃的话分数会消失"}, "포기하면 레벨에 실패해요": {"en": "Give up and the level fails", "ja": "あきらめるとレベル失敗です", "zh": "放弃的话本关失败"}, "이어하기": {"en": "Continue", "ja": "続ける", "zh": "继续"}, "이어하기 (첫 1회 무료)": {"en": "Continue (first one free)", "ja": "続ける（初回無料）", "zh": "继续（首次免费）"}, "이어하기 (코인 {0})": {"en": "Continue ({0} coins)", "ja": "続ける（コイン{0}）", "zh": "继续（{0} 金币）"}, "처음 한 번만 무료예요 · 부활은 판당 1번": {"en": "Only your first revive is free · 1 revive per game", "ja": "無料は最初の1回だけ・復活は1ゲーム1回", "zh": "仅首次免费 · 每局只能复活1次"}, "코인이 부족해요 (보유 {0})": {"en": "Not enough coins (you have {0})", "ja": "コインが足りません（所持 {0}）", "zh": "金币不足（持有 {0}）"}, "보유 코인 {0}": {"en": "You have {0} coins", "ja": "所持コイン {0}", "zh": "持有金币 {0}"}, " · 부활은 판당 1번": {"en": " · 1 revive per game", "ja": "・復活は1ゲーム1回", "zh": " · 每局只能复活1次"}, "괜찮아요": {"en": "No thanks", "ja": "やめておく", "zh": "不用了"}, "아쉬워요!": {"en": "So close!", "ja": "おしい！", "zh": "好可惜！"}, "다시 도전해 보세요": {"en": "Give it another try", "ja": "もう一度挑戦しよう", "zh": "再挑战一次吧"}, "연속 클리어가 0으로 돌아갔어요": {"en": "Your win streak was reset to 0", "ja": "連続クリアが0に戻りました", "zh": "连续通关已归零"}, "다시 도전": {"en": "Try again", "ja": "再挑戦", "zh": "再次挑战"}, "지도로": {"en": "Map", "ja": "マップへ", "zh": "返回地图"}, "+{0} 코인 획득": {"en": "+{0} coins", "ja": "+{0} コイン獲得", "zh": "获得 +{0} 金币"}, "게임 오버": {"en": "Game Over", "ja": "ゲームオーバー", "zh": "游戏结束"}, "점수": {"en": "Score", "ja": "スコア", "zh": "分数"}, "신기록!": {"en": "New record!", "ja": "新記録！", "zh": "新纪录！"}, "{0}%의 플레이어보다 잘했어요!": {"en": "Better than {0}% of players!", "ja": "{0}%のプレイヤーより上手！", "zh": "超过了{0}%的玩家！"}, "최고 기록 {0}": {"en": "Best {0}", "ja": "ベスト {0}", "zh": "最高纪录 {0}"}, "전체 랭킹 {0}위": {"en": "Global rank #{0}", "ja": "総合ランキング {0}位", "zh": "总排名第{0}名"}, "플레이어": {"en": "Player", "ja": "プレイヤー", "zh": "玩家"}, "닉네임 없음": {"en": "No nickname", "ja": "ニックネーム未設定", "zh": "未设置昵称"}, "{0} · 최고 {1}": {"en": "{0} · Best {1}", "ja": "{0}・ベスト {1}", "zh": "{0} · 最高 {1}"}, "불러오는 중…": {"en": "Loading…", "ja": "読み込み中…", "zh": "加载中…"}, "랭킹 서버에 아직 연결되지 않았어요": {"en": "Can't reach the ranking server yet", "ja": "ランキングサーバーにまだ接続できません", "zh": "暂时无法连接排行榜服务器"}, "랭킹을 불러오지 못했어요": {"en": "Couldn't load the ranking", "ja": "ランキングを読み込めませんでした", "zh": "排行榜加载失败"}, "이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요": {"en": "Online ranking isn't available here, so only your records are shown", "ja": "ここではオンラインランキングが使えないため自分の記録だけ表示します", "zh": "此处无法使用在线排行榜，只显示你的记录"}, "실시간 · {0}명": {"en": "Live · {0} players", "ja": "リアルタイム・{0}人", "zh": "实时 · {0}人"}, " · 이 계정은 보기만 가능": {"en": " · view only", "ja": "・閲覧のみ", "zh": " · 仅可查看"}, "아직 기록이 없어요": {"en": "No records yet", "ja": "まだ記録がありません", "zh": "还没有记录"}, "아직 아무도 없어요. 첫 기록을 남겨보세요!": {"en": "Nobody yet. Be the first!", "ja": "まだ誰もいません。最初の記録を残そう！", "zh": "还没有人。来留下第一条记录吧！"}, "성 {0} · {1}/{2} 칸": {"en": "Castle {0} · {1}/{2}", "ja": "城 {0}・{1}/{2}", "zh": "城堡 {0} · {1}/{2}"}, "실시간 랭킹": {"en": "Live Ranking", "ja": "リアルタイムランキング", "zh": "实时排行榜"}, "닉네임": {"en": "Nickname", "ja": "ニックネーム", "zh": "昵称"}, "닉네임 정하기": {"en": "Choose a nickname", "ja": "ニックネームを決める", "zh": "设置昵称"}, "최대 10자": {"en": "Up to 10 characters", "ja": "10文字まで", "zh": "最多10个字"}, "저장": {"en": "Save", "ja": "保存", "zh": "保存"}, "랭킹에 이 이름으로 올라가요": {"en": "This name appears on the ranking", "ja": "この名前でランキングに載ります", "zh": "排行榜上会显示这个名字"}, "목표 점수": {"en": "Target score", "ja": "目標スコア", "zh": "目标分数"}, "목표 수집": {"en": "Collect", "ja": "目標収集", "zh": "收集目标"}, "뒤로": {"en": "Back", "ja": "戻る", "zh": "返回"}, "닫기": {"en": "Close", "ja": "閉じる", "zh": "关闭"}};
 const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文']];const LOC={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN'};
 let L='ko';
 function t(k,...a){let r=L==='ko'?k:((I18N[k]&&I18N[k][L])||k);a.forEach((v,i)=>{r=r.split('{'+i+'}').join(String(v))});return r}
@@ -382,7 +386,8 @@ const trophySVG=`<svg viewBox="0 0 120 110" width="100%" height="100%"><defs><li
 
 /* ================= 사운드 ================= */
 let AC=null,master=null,bgmGain=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.15;master.connect(comp);comp.connect(AC.destination);bgmGain=AC.createGain();bgmGain.gain.value=save.bgm?1:0;bgmGain.connect(master);startBgm()}catch(e){AC=null}}
+function audioUnlock(){try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function audioInit(){if(AC){if(AC.state!=='running'){try{AC.resume().then(()=>{bgmNext=AC.currentTime+.15}).catch(()=>{})}catch(e){}audioUnlock()}return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.15;master.connect(comp);comp.connect(AC.destination);bgmGain=AC.createGain();bgmGain.gain.value=save.bgm?1:0;bgmGain.connect(master);startBgm()}catch(e){AC=null}}
 function tone(f,d,type='sine',v=.2,f2=0,dl=0,out){if(!AC||!save.snd&&!out)return;const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.02)}
 let noiseBuf=null;
 function noise(d,v=.2,fc=1200,dl=0,type='lowpass'){if(!AC||!save.snd)return;if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=AC.currentTime+dl,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.value=fc;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+d+.02)}
@@ -412,7 +417,7 @@ const sfx={
  brick(){kick(.4,200,70,.15);tone(660,.1,'triangle',.14,990)},
  boom(){kick(1,90,28,.7);noise(.7,.35,600);noise(.5,.15,5000,.05,'highpass');[12,19,24,31].forEach((s2,i)=>tone(nf(s2),.3,'triangle',.08,0,.08+i*.05))},
 };
-function vib(ms){if(save.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+let hapEl=null;function vib(ms){if(!save.vib)return;if(navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}return}try{if(!hapEl){const l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);document.body.append(l);hapEl=l}hapEl.click()}catch(e){}}
 // 배경음악: 잔잔한 앰비언트 (부드러운 패드 + 오르골 같은 피아노 음, 잔향)
 let bgmStep=0,bgmNext=0,bgmTimer=null,bgmBus=null,lastMel=-1;
 const CH=[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,9]];
@@ -425,7 +430,7 @@ function bPluck(f,t,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+2.8);g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v*.22,t+.01);g2.gain.exponentialRampToValueAtTime(.0003,t+1.1);
  o.connect(g);o2.connect(g2);g.connect(bgmBus);g2.connect(bgmBus);o.start(t);o2.start(t);o.stop(t+2.9);o2.stop(t+1.2)}
 function startBgm(){if(bgmTimer)return;bgmInit();bgmNext=AC.currentTime+.2;const STEP=.62;
- bgmTimer=setInterval(()=>{if(!AC)return;while(bgmNext<AC.currentTime+.5){const bar=Math.floor(bgmStep/8)%4,c=CH[bar],st=bgmStep%8,t=bgmNext;
+ bgmTimer=setInterval(()=>{if(!AC||AC.state!=='running')return;if(bgmNext<AC.currentTime-.05)bgmNext=AC.currentTime+.1;while(bgmNext<AC.currentTime+.5){const bar=Math.floor(bgmStep/8)%4,c=CH[bar],st=bgmStep%8,t=bgmNext;
   if(st===0){c.forEach(s=>bPad(nf(s-12),t,STEP*8,.011));bPad(nf(c[0]-24),t,STEP*8,.016)}
   if((st===0||st===3||st===5||(st===6&&Math.random()<.5))&&Math.random()<.8){const pool=c.map(x=>x+12).concat([c[0]+14,c[1]+12+2]);let n;do{n=pool[ri(pool.length)]}while(n===lastMel&&pool.length>1);lastMel=n;bPluck(nf(n),t,.03)}
   bgmStep++;bgmNext+=STEP}},120)}
@@ -454,8 +459,8 @@ let BX=0,BY=0,BS=0,CELL=0,TRY=0,TCELL=0,SLOTX=[0,0,0];
 function layout(){
  DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;
  const p=$('probe'),cs=getComputedStyle(p);SAFE_T=parseFloat(cs.paddingTop)||0;SAFE_B=parseFloat(cs.paddingBottom)||0;
- const top=SAFE_T+58,scoreH=82,trayH=Math.max(150,H*.2);
- BS=Math.floor(Math.min(W-28,560,H-top-scoreH-trayH-SAFE_B-14)/8)*8;BS=Math.max(BS,232);CELL=BS/8;
+ const top=SAFE_T+58,scoreH=Math.min(118,Math.max(96,H*.13)),trayH=Math.max(150,H*.2);
+ BS=Math.floor(Math.min(W-Math.max(44,W*.12),540,H-top-scoreH-trayH-SAFE_B-14)/8)*8;BS=Math.max(BS,232);CELL=BS/8;
  BX=Math.round((W-BS)/2);BY=Math.round(top+scoreH);
  const rem=H-SAFE_B-(BY+BS);TRY=BY+BS+Math.max(CELL*1.9,rem*.45);
  TCELL=Math.min(CELL*.6,W/3/5.4);
@@ -694,8 +699,9 @@ function showCoinGain(earn,before){const box=$('coinBox');box.classList.remove('
   const r=box.getBoundingClientRect(),tx=r.left+38,ty=r.top+r.height/2;for(let i=0;i<Math.min(12,earn);i++){const c=document.createElement('div');c.className='coinFly';c.innerHTML='<svg width=\"54\" height=\"54\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffc83a\" stroke=\"#c27a00\" stroke-width=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"#ffd95c\" stroke=\"#e59a0c\" stroke-width=\"1.3\"/><path d=\"M12 8v8\" stroke=\"#c27a00\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><ellipse cx=\"8.2\" cy=\"7.4\" rx=\"1.6\" ry=\".9\" fill=\"#fff\" opacity=\".85\" transform=\"rotate(-35 8.2 7.4)\"/></svg>';const sx=W/2+(Math.random()-.5)*W*.8,sy=H*.15+Math.random()*H*.2;c.style.left=sx+'px';c.style.top=sy+'px';document.body.append(c);setTimeout(()=>{c.style.transform=`translate(${tx-sx-13}px,${ty-sy-13}px) scale(.6)`;c.style.opacity='.2'},30+i*55);setTimeout(()=>c.remove(),900+i*55)}
  },950)}
 function toast(html){const e=$('toast');e.innerHTML=html;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
-function showResult(){const nb=G.score>=G.startBest&&G.score>0;const earn=G.score>0?clamp(10+Math.floor(G.score/2500)+(G.perf||0)*3,10,35):0;const before=save.coins||0;addCoins(earn);showCoinGain(earn,before);addHist(G.score);Rank.flush();updRankLine();if(!save.nick&&G.score>0)setTimeout(()=>{if($('result').classList.contains('on'))openNick()},1400);$('rTitle').textContent=t('게임 오버');$('rTrophy').innerHTML=trophySVG;$('rNew').style.display=nb?'block':'none';$('rPct').textContent=t('{0}%의 플레이어보다 잘했어요!',pctFor(G.score));$('rBest').textContent=t('최고 기록 {0}',save.best);$('rAgainT').textContent=t('다시 하기');$('rHomeT').textContent=t('홈');$('result').classList.add('on');
- let t0=performance.now();const tgt=G.score;(function f(now){const k=Math.min(1,(now-t0)/900);$('rScore').textContent=Math.round(tgt*easeOut(k));if(k<1)requestAnimationFrame(f)})(t0);if(nb){sfx.trophy();confetti(90)}}
+function fitBig(el,max){const w=el.parentNode.clientWidth-24;let f=max;el.style.fontSize=f+'px';while(el.scrollWidth>w&&f>28){f-=2;el.style.fontSize=f+'px'}}
+function showResult(){const nb=G.score>=G.startBest&&G.score>0;const earn=G.score>0?clamp(10+Math.floor(G.score/2500)+(G.perf||0)*3,10,35):0;const before=save.coins||0;addCoins(earn);showCoinGain(earn,before);addHist(G.score);Rank.flush();updRankLine();$('rTitle').textContent=t('게임 오버');$('rTrophy').innerHTML=trophySVG;$('rNew').style.display=nb?'block':'none';$('rPct').textContent=t('{0}%의 플레이어보다 잘했어요!',pctFor(G.score));$('rBest').textContent=t('최고 기록 {0}',save.best);$('rAgainT').textContent=t('다시 하기');$('rHomeT').textContent=t('홈');$('result').classList.add('on');
+ let t0=performance.now();const tgt=G.score;(function f(now){const k=Math.min(1,(now-t0)/900);$('rScore').textContent=Math.round(tgt*easeOut(k));if(k===0||k>=1)fitBig($('rScore'),64);if(k<1)requestAnimationFrame(f)})(t0);if(nb){sfx.trophy();confetti(90)}}
 /* ================= 랭킹 =================
    지금은 Claude 아티팩트의 공유 데이터(db)를 써요.
    나중에 앱으로 낼 때는 이 Rank 객체의 init/watch/flush 세 함수만
@@ -709,31 +715,31 @@ const Rank={db:null,uid:null,list:[],state:'loading',sent:0,busy:false,canWrite:
   this.watch();this.flush()}catch(e){this.state='off';renderRank()}},
  // 깃허브 페이지 등 바깥에서 돌릴 때: Firebase(익명 로그인 + Firestore)로 누구나 랭킹에 참여
  async initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);const au=firebase.auth();if(!au.currentUser)await au.signInAnonymously();this.uid=au.currentUser.uid;
-  const fs=firebase.firestore();this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch();this.flush()}catch(e){console.error(e);this.state='err';renderRank()}},
+  const fs=firebase.firestore();this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch();this.flush()}catch(e){console.error(e);this.errMsg=(e&&(e.code||e.message))||'';this.state='err';renderRank()}},
  watch(){const t=setTimeout(()=>{if(this.state==='loading'||this.state==='cache'){this.state='slow';renderRank()}},10000);
   try{this.db.collection('scores').orderBy('best','desc').limit(100).onSnapshot(s=>{
    this.list=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,nick:String(v.nick||t('플레이어')).slice(0,12),best:Math.max(0,Math.floor(+v.best||0))}});
    if(!s.metadata.fromCache){clearTimeout(t);this.state='live'}else if(this.state==='loading')this.state='cache';renderRank();updRankLine()},
-   e=>{clearTimeout(t);this.state='err';renderRank()})}catch(e){clearTimeout(t);this.state='err';renderRank()}},
+   e=>{clearTimeout(t);this.errMsg=(e&&(e.code||e.message))||'';this.state='err';renderRank()})}catch(e){clearTimeout(t);this.state='err';renderRank()}},
  myRank(){const i=this.list.findIndex(r=>r.id===this.uid);return i<0?0:i+1},
  async flush(force){if(!this.db||!this.uid||!save.nick||this.busy||this.canWrite===false)return;const b=save.best||0;if(!force&&this.sent>=b)return;this.busy=true;
   try{const ref=this.db.doc('scores/'+this.uid);const snap=await ref.get();const v=snap.exists?snap.data():{};const cur=+v.best||0,nb=Math.max(b,cur);
    if(nb!==cur||v.nick!==save.nick)await ref.set({nick:save.nick,best:nb,at:Date.now()});this.sent=b}
   catch(e){if(e&&e.code==='invalid_argument')this.canWrite=false}
   this.busy=false;renderRank()}};
-function updRankLine(){const r=Rank.myRank();$('rRank').textContent=r?t('전체 랭킹 {0}위',r):''}
+function updRankLine(){const e=$('rRank'),r=Rank.myRank();if(!save.nick){e.textContent=t('닉네임을 정하고 랭킹에 올리기 ›');e.classList.add('rkCta')}else{e.classList.remove('rkCta');e.textContent=r?t('전체 랭킹 {0}위',r):''}}
 function renderRank(){if(!$('rank').classList.contains('on'))return;const st=$('rkSt'),ol=$('rkList');
  $('rkMe').textContent=t('{0} · 최고 {1}',save.nick||t('닉네임 없음'),save.best||0);
  const msg=t({loading:'불러오는 중…',cache:'불러오는 중…',slow:'랭킹 서버에 아직 연결되지 않았어요',err:'랭킹을 불러오지 못했어요',off:'이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요'}[Rank.state]);
- st.innerHTML='';if(Rank.state==='live'){const i=document.createElement('i');st.append(i,document.createTextNode(' '+t('실시간 · {0}명',Rank.list.length)+(Rank.canWrite===false?t(' · 이 계정은 보기만 가능'):'')))}else st.textContent=msg;
+ st.innerHTML='';if(Rank.state==='live'){const i=document.createElement('i');st.append(i,document.createTextNode(' '+t('실시간 · {0}명',Rank.list.length)+(Rank.canWrite===false?t(' · 이 계정은 보기만 가능'):'')))}else st.textContent=msg+(Rank.state==='err'&&Rank.errMsg?' ('+String(Rank.errMsg).slice(0,60)+')':'');
  ol.innerHTML='';
  const rows=Rank.state==='off'||Rank.state==='err'?(save.hist||[]).map(h=>({nick:new Date(h.at).toLocaleDateString(LOC[L]),best:h.s})):Rank.list;
  if(!rows.length){const li=document.createElement('div');li.className='rkEmpty';li.textContent=Rank.state==='off'?t('아직 기록이 없어요'):t('아직 아무도 없어요. 첫 기록을 남겨보세요!');ol.append(li);return}
  rows.forEach((r,i)=>{const li=document.createElement('li');if(r.id&&r.id===Rank.uid)li.className='mine';const n=document.createElement('span');n.className='n';n.textContent=i+1;const nm=document.createElement('span');nm.className='nm';nm.textContent=r.nick;const sc=document.createElement('span');sc.className='sc';sc.textContent=r.best.toLocaleString('ko-KR');li.append(n,nm,sc);ol.append(li)});
  const mine=ol.querySelector('.mine');if(mine&&!renderRank.did){renderRank.did=1;mine.scrollIntoView({block:'center'})}}
 function openRank(){renderRank.did=0;$('rank').classList.add('on');renderRank();if(!save.nick)setTimeout(openNick,300)}
-function openNick(){$('nickIn').value=save.nick||'';$('nickM').classList.add('on');setTimeout(()=>{try{$('nickIn').focus()}catch(e){}},350)}
-function saveNick(){const v=$('nickIn').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);if(!v){$('nickIn').focus();return}save.nick=v;persist();$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}Rank.flush(true);renderRank()}
+function openNick(){$('nickIn').value=save.nick||'';$('nickM').classList.add('on')}
+function saveNick(){setTimeout(updRankLine,50);const v=$('nickIn').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);if(!v){$('nickIn').focus();return}save.nick=v;persist();$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}Rank.flush(true);renderRank()}
 function win(){if(G.over)return;G.over=true;G.lock=true;drag=null;preview=null;
  setTimeout(()=>{$('well').classList.add('on');sfx.win();vib([30,50,30,50,60]);confetti(140)},500);
  setTimeout(()=>{save.adv++;save.streak++;save.coins=(save.coins||0)+25;persist();setTimeout(()=>{toast('<svg width=\"54\" height=\"54\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffc83a\" stroke=\"#c27a00\" stroke-width=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"#ffd95c\" stroke=\"#e59a0c\" stroke-width=\"1.3\"/><path d=\"M12 8v8\" stroke=\"#c27a00\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><ellipse cx=\"8.2\" cy=\"7.4\" rx=\"1.6\" ry=\".9\" fill=\"#fff\" opacity=\".85\" transform=\"rotate(-35 8.2 7.4)\"/></svg>'+t('+{0} 코인',25));sfx.gem()},900);mapAnimNew=true;fadeTo(()=>{hideAll();go('map')})},2800)}
@@ -873,7 +879,7 @@ function drawMap(dt,now){drawBlueBg(dt);mapT+=dt;
 
 /* ================= 루프 ================= */
 let last=performance.now(),shownInt=-1;
-function setScoreText(v){$('score').textContent=v;shownInt=v}
+function setScoreText(v){const e=$('score');e.textContent=v;const n=String(v).length;if(n!==setScoreText.n){setScoreText.n=n;e.style.fontSize=Math.min(84,W*.2,(W-40)/(n*.64))+'px'}shownInt=v}
 function frame(now){requestAnimationFrame(frame);try{frame2(now)}catch(e){console.error(e);ctx.restore&&ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
 function frame2(now){const dt=Math.min(.05,(now-last)/1000);last=now;const tt=now/1000;
  ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -929,8 +935,11 @@ btn('rAgain',()=>fadeTo(()=>{hideAll();if(G&&G.kind==='adv')startAdv();else star
 btn('bRank',openRank);btn('rkX',()=>$('rank').classList.remove('on'));btn('rkNick',openNick);btn('nickOk',saveNick);btn('nickX',()=>{$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}});$('nickM').addEventListener('click',e=>{if(e.target.id==='nickM'){$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}}});
 $('nickF').addEventListener('submit',e=>{e.preventDefault();saveNick()});
 $('rank').addEventListener('click',e=>{if(e.target.id==='rank')$('rank').classList.remove('on')});
+$('rRank').addEventListener('click',()=>{if(!save.nick){sfx.tap();openNick()}});
 btn('rHome',()=>fadeTo(()=>{const adv=G&&G.kind==='adv';hideAll();G=null;go(adv?'map':'home')}));
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){try{AC.suspend()}catch(e){}}else{try{AC.resume().catch(()=>{})}catch(e){}}});
+addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}});
+for(const ev of ['touchend','click'])document.addEventListener(ev,()=>{if(AC&&AC.state!=='running')audioInit()},true);
 
 /* ================= 시작 ================= */
 function start(d){loadSave(d);{const nl=(navigator.language||'ko').slice(0,2);L=save.lang||(['ko','en','ja','zh'].includes(nl)?nl:'en')}buildLangs();layout();initBg();initSplash();Rank.init();
