@@ -1,0 +1,8 @@
+{
+  "appId": "com.m1xun.cubecrash",
+  "appName": "Cube Crash",
+  "webDir": "www",
+  "backgroundColor": "#1636b6",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}
