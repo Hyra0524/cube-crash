@@ -1,5 +1,5 @@
 // 큐브 크래시 오프라인 저장소 (한 번 들어오면 인터넷 없이도 열려요)
-const CACHE = 'cube-crash-v3';
+const CACHE = 'cube-crash-v4';
 const FILES = [
   './', 'index.html', 'firebase-config.js', 'manifest.json',
   'fonts/fredoka-latin-500-normal.woff2', 'fonts/fredoka-latin-600-normal.woff2',
