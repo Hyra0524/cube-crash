@@ -732,11 +732,11 @@ const Rank={db:null,uid:null,list:[],state:'loading',sent:0,busy:false,canWrite:
  async initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);const au=firebase.auth();
   const u=au.currentUser||await new Promise(r=>{const un=au.onAuthStateChanged(x=>{un();r(x)})});
   if(u)this.uid=u.uid;else{if(!navigator.onLine){this.state='offline';this.waitOnline();return renderRank()}await au.signInAnonymously();this.uid=au.currentUser.uid}
-  if(!this.db){const fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch()}
+  if(!this.db){const fs=firebase.firestore();try{fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){}try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}this.fb=true;this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch()}
   this.flush()}catch(e){console.error(e);if(!navigator.onLine){this.state='offline';this.waitOnline()}else{this.errMsg=(e&&(e.code||e.message))||'';this.state='err'}renderRank()}},
  waitOnline(){if(this.wo)return;this.wo=1;addEventListener('online',()=>{this.wo=0;this.init()},{once:true})},
  watch(){const t=setTimeout(()=>{if(this.state==='loading'||this.state==='cache'){this.state=navigator.onLine?'slow':'offline';renderRank()}},10000);
-  try{this.db.collection('scores').orderBy('best','desc').limit(100).onSnapshot(s=>{
+  try{const q=this.db.collection('scores').orderBy('best','desc').limit(100);const on=(...a)=>this.fb?q.onSnapshot({includeMetadataChanges:true},...a):q.onSnapshot(...a);on(s=>{
    this.list=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,nick:String(v.nick||t('플레이어')).slice(0,12),best:Math.max(0,Math.floor(+v.best||0))}});
    if(!s.metadata.fromCache){clearTimeout(t);this.state='live'}else if(this.state==='loading'||this.state==='offline')this.state='cache';renderRank();updRankLine()},
    e=>{clearTimeout(t);this.errMsg=(e&&(e.code||e.message))||'';this.state='err';renderRank()})}catch(e){clearTimeout(t);this.state='err';renderRank()}},
