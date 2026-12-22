@@ -5,9 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>큐브 크래시</title>
 <meta name="description" content="큐브 크래시는 8x8 보드에 아래 트레이의 블록 3개를 끌어다 놓고, 가로나 세로 한 줄을 채워 터뜨리는 블록 퍼즐 게임입니다. 클래식 모드(무한 점수, 콤보, 점수에 따라 바뀌는 테마)와 어드벤처 모드(목표 점수·보석 수집 레벨, 성 채우기 지도)가 있습니다. 부드러운 드래그와 터지는 효과, 합성 효과음과 배경음악이 있습니다. 블록 블라스트, 1010 같은 블록 퍼즐 장르입니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet">
+<!-- 글꼴을 게임 안에 넣어서 인터넷 없이도 그대로 보여요 -->
+<style>
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jua;font-weight:400;font-display:swap;src:url(fonts/jua-subset.woff2) format("woff2")}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cube Crash">
+<meta name="theme-color" content="#1636b6">
 <style>
 :root{--ui:#3aa98e;--hud:#2f8f78;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -222,6 +232,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <h3><span data-i="닉네임 정하기">닉네임 정하기</span><button class="x" id="nickX" aria-label="닫기" data-ia="닫기"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></h3>
     <form id="nickF"><input id="nickIn" maxlength="10" placeholder="최대 10자" data-ip="최대 10자" autocomplete="off" enterkeyhint="done"></form>
     <button class="btn b-lg" id="nickOk"><span data-i="저장">저장</span></button>
+    <div class="hint" id="nickFirst" style="display:none"><span data-i="게임을 시작하기 전에 닉네임을 정해 주세요">게임을 시작하기 전에 닉네임을 정해 주세요</span></div>
     <div class="hint"><span data-i="랭킹에 이 이름으로 올라가요">랭킹에 이 이름으로 올라가요</span></div>
   </div>
 </div>
@@ -300,19 +311,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .logo .w2 b{font-size:min(16vw,74px)}
 </style>
 <div id="toast"></div>
+<style>.ovl:not(.on),.ovl:not(.on) *{pointer-events:none!important}</style>
 <div id="credit"><a href="https://www.instagram.com/m_1xun/" target="_blank" rel="noopener">CONTACT · Instagram @m_1xun</a></div>
 <div id="fade"></div>
 
-<!-- 실시간 랭킹 서버(Firebase). firebase-config.js에 내 프로젝트 설정을 붙여넣으면 켜져요 -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- 실시간 랭킹 서버(Firebase) 설정. 랭킹 코드는 vendor 폴더에 들어 있어서 인터넷 없이도 게임은 돌아가요 -->
 <script src="firebase-config.js"></script>
 <script>
 {
 
 /* ================= 언어 ================= */
-const I18N={"닉네임을 정하고 랭킹에 올리기 ›":{"en":"Set a nickname to join the ranking ›","ja":"ニックネームを決めてランキングに参加 ›","zh":"设置昵称加入排行榜 ›"},"획득한 코인":{"en":"Coins earned","ja":"獲得コイン","zh":"获得金币"},"보유":{"en":"Total","ja":"所持","zh":"持有"},"+{0} 코인":{"en":"+{0} coins","ja":"+{0} コイン","zh":"+{0} 金币"},"큐브 크래시": {"en": "BLOCK PUZZLE", "ja": "キューブクラッシュ", "zh": "方块粉碎"}, "화면을 터치하세요": {"en": "Tap to start", "ja": "タップしてスタート", "zh": "点击开始"}, "어드벤처": {"en": "Adventure", "ja": "アドベンチャー", "zh": "冒险"}, "클래식": {"en": "Classic", "ja": "クラシック", "zh": "经典"}, "랭킹": {"en": "Ranking", "ja": "ランキング", "zh": "排行榜"}, "레벨을 깨면 성이 한 칸씩 채워져요": {"en": "Each cleared level fills one block of the castle", "ja": "レベルをクリアすると城が1マスずつ埋まります", "zh": "每通过一关，城堡就填满一格"}, "연속 클리어 ": {"en": "Win streak ", "ja": "連続クリア ", "zh": "连续通关 "}, "설정": {"en": "Settings", "ja": "設定", "zh": "设置"}, "효과음": {"en": "Sound", "ja": "効果音", "zh": "音效"}, "배경음악": {"en": "Music", "ja": "BGM", "zh": "背景音乐"}, "진동": {"en": "Vibration", "ja": "振動", "zh": "振动"}, "언어": {"en": "Language", "ja": "言語", "zh": "语言"}, "홈": {"en": "Home", "ja": "ホーム", "zh": "主页"}, "다시 하기": {"en": "Replay", "ja": "もう一度", "zh": "再玩一次"}, "이어서 할까요?": {"en": "Continue?", "ja": "続けますか？", "zh": "要继续吗？"}, "포기하면 점수가 사라져요": {"en": "Your score is lost if you give up", "ja": "あきらめるとスコアが消えます", "zh": "放弃的话分数会消失"}, "포기하면 레벨에 실패해요": {"en": "Give up and the level fails", "ja": "あきらめるとレベル失敗です", "zh": "放弃的话本关失败"}, "이어하기": {"en": "Continue", "ja": "続ける", "zh": "继续"}, "이어하기 (첫 1회 무료)": {"en": "Continue (first one free)", "ja": "続ける（初回無料）", "zh": "继续（首次免费）"}, "이어하기 (코인 {0})": {"en": "Continue ({0} coins)", "ja": "続ける（コイン{0}）", "zh": "继续（{0} 金币）"}, "처음 한 번만 무료예요 · 부활은 판당 1번": {"en": "Only your first revive is free · 1 revive per game", "ja": "無料は最初の1回だけ・復活は1ゲーム1回", "zh": "仅首次免费 · 每局只能复活1次"}, "코인이 부족해요 (보유 {0})": {"en": "Not enough coins (you have {0})", "ja": "コインが足りません（所持 {0}）", "zh": "金币不足（持有 {0}）"}, "보유 코인 {0}": {"en": "You have {0} coins", "ja": "所持コイン {0}", "zh": "持有金币 {0}"}, " · 부활은 판당 1번": {"en": " · 1 revive per game", "ja": "・復活は1ゲーム1回", "zh": " · 每局只能复活1次"}, "괜찮아요": {"en": "No thanks", "ja": "やめておく", "zh": "不用了"}, "아쉬워요!": {"en": "So close!", "ja": "おしい！", "zh": "好可惜！"}, "다시 도전해 보세요": {"en": "Give it another try", "ja": "もう一度挑戦しよう", "zh": "再挑战一次吧"}, "연속 클리어가 0으로 돌아갔어요": {"en": "Your win streak was reset to 0", "ja": "連続クリアが0に戻りました", "zh": "连续通关已归零"}, "다시 도전": {"en": "Try again", "ja": "再挑戦", "zh": "再次挑战"}, "지도로": {"en": "Map", "ja": "マップへ", "zh": "返回地图"}, "+{0} 코인 획득": {"en": "+{0} coins", "ja": "+{0} コイン獲得", "zh": "获得 +{0} 金币"}, "게임 오버": {"en": "Game Over", "ja": "ゲームオーバー", "zh": "游戏结束"}, "점수": {"en": "Score", "ja": "スコア", "zh": "分数"}, "신기록!": {"en": "New record!", "ja": "新記録！", "zh": "新纪录！"}, "{0}%의 플레이어보다 잘했어요!": {"en": "Better than {0}% of players!", "ja": "{0}%のプレイヤーより上手！", "zh": "超过了{0}%的玩家！"}, "최고 기록 {0}": {"en": "Best {0}", "ja": "ベスト {0}", "zh": "最高纪录 {0}"}, "전체 랭킹 {0}위": {"en": "Global rank #{0}", "ja": "総合ランキング {0}位", "zh": "总排名第{0}名"}, "플레이어": {"en": "Player", "ja": "プレイヤー", "zh": "玩家"}, "닉네임 없음": {"en": "No nickname", "ja": "ニックネーム未設定", "zh": "未设置昵称"}, "{0} · 최고 {1}": {"en": "{0} · Best {1}", "ja": "{0}・ベスト {1}", "zh": "{0} · 最高 {1}"}, "불러오는 중…": {"en": "Loading…", "ja": "読み込み中…", "zh": "加载中…"}, "랭킹 서버에 아직 연결되지 않았어요": {"en": "Can't reach the ranking server yet", "ja": "ランキングサーバーにまだ接続できません", "zh": "暂时无法连接排行榜服务器"}, "랭킹을 불러오지 못했어요": {"en": "Couldn't load the ranking", "ja": "ランキングを読み込めませんでした", "zh": "排行榜加载失败"}, "이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요": {"en": "Online ranking isn't available here, so only your records are shown", "ja": "ここではオンラインランキングが使えないため自分の記録だけ表示します", "zh": "此处无法使用在线排行榜，只显示你的记录"}, "실시간 · {0}명": {"en": "Live · {0} players", "ja": "リアルタイム・{0}人", "zh": "实时 · {0}人"}, " · 이 계정은 보기만 가능": {"en": " · view only", "ja": "・閲覧のみ", "zh": " · 仅可查看"}, "아직 기록이 없어요": {"en": "No records yet", "ja": "まだ記録がありません", "zh": "还没有记录"}, "아직 아무도 없어요. 첫 기록을 남겨보세요!": {"en": "Nobody yet. Be the first!", "ja": "まだ誰もいません。最初の記録を残そう！", "zh": "还没有人。来留下第一条记录吧！"}, "성 {0} · {1}/{2} 칸": {"en": "Castle {0} · {1}/{2}", "ja": "城 {0}・{1}/{2}", "zh": "城堡 {0} · {1}/{2}"}, "실시간 랭킹": {"en": "Live Ranking", "ja": "リアルタイムランキング", "zh": "实时排行榜"}, "닉네임": {"en": "Nickname", "ja": "ニックネーム", "zh": "昵称"}, "닉네임 정하기": {"en": "Choose a nickname", "ja": "ニックネームを決める", "zh": "设置昵称"}, "최대 10자": {"en": "Up to 10 characters", "ja": "10文字まで", "zh": "最多10个字"}, "저장": {"en": "Save", "ja": "保存", "zh": "保存"}, "랭킹에 이 이름으로 올라가요": {"en": "This name appears on the ranking", "ja": "この名前でランキングに載ります", "zh": "排行榜上会显示这个名字"}, "목표 점수": {"en": "Target score", "ja": "目標スコア", "zh": "目标分数"}, "목표 수집": {"en": "Collect", "ja": "目標収集", "zh": "收集目标"}, "뒤로": {"en": "Back", "ja": "戻る", "zh": "返回"}, "닫기": {"en": "Close", "ja": "閉じる", "zh": "关闭"}};
+const I18N={"오프라인이에요. 인터넷에 연결되면 랭킹이 업데이트돼요":{"en":"You're offline. The ranking updates when you're back online","ja":"オフラインです。ネットにつながるとランキングが更新されます","zh":"当前离线。联网后排行榜会更新"},"게임을 시작하기 전에 닉네임을 정해 주세요":{"en":"Pick a nickname before you start","ja":"はじめる前にニックネームを決めてください","zh":"开始游戏前请先设置昵称"},"닉네임을 정하고 랭킹에 올리기 ›":{"en":"Set a nickname to join the ranking ›","ja":"ニックネームを決めてランキングに参加 ›","zh":"设置昵称加入排行榜 ›"},"획득한 코인":{"en":"Coins earned","ja":"獲得コイン","zh":"获得金币"},"보유":{"en":"Total","ja":"所持","zh":"持有"},"+{0} 코인":{"en":"+{0} coins","ja":"+{0} コイン","zh":"+{0} 金币"},"큐브 크래시": {"en": "BLOCK PUZZLE", "ja": "キューブクラッシュ", "zh": "方块粉碎"}, "화면을 터치하세요": {"en": "Tap to start", "ja": "タップしてスタート", "zh": "点击开始"}, "어드벤처": {"en": "Adventure", "ja": "アドベンチャー", "zh": "冒险"}, "클래식": {"en": "Classic", "ja": "クラシック", "zh": "经典"}, "랭킹": {"en": "Ranking", "ja": "ランキング", "zh": "排行榜"}, "레벨을 깨면 성이 한 칸씩 채워져요": {"en": "Each cleared level fills one block of the castle", "ja": "レベルをクリアすると城が1マスずつ埋まります", "zh": "每通过一关，城堡就填满一格"}, "연속 클리어 ": {"en": "Win streak ", "ja": "連続クリア ", "zh": "连续通关 "}, "설정": {"en": "Settings", "ja": "設定", "zh": "设置"}, "효과음": {"en": "Sound", "ja": "効果音", "zh": "音效"}, "배경음악": {"en": "Music", "ja": "BGM", "zh": "背景音乐"}, "진동": {"en": "Vibration", "ja": "振動", "zh": "振动"}, "언어": {"en": "Language", "ja": "言語", "zh": "语言"}, "홈": {"en": "Home", "ja": "ホーム", "zh": "主页"}, "다시 하기": {"en": "Replay", "ja": "もう一度", "zh": "再玩一次"}, "이어서 할까요?": {"en": "Continue?", "ja": "続けますか？", "zh": "要继续吗？"}, "포기하면 점수가 사라져요": {"en": "Your score is lost if you give up", "ja": "あきらめるとスコアが消えます", "zh": "放弃的话分数会消失"}, "포기하면 레벨에 실패해요": {"en": "Give up and the level fails", "ja": "あきらめるとレベル失敗です", "zh": "放弃的话本关失败"}, "이어하기": {"en": "Continue", "ja": "続ける", "zh": "继续"}, "이어하기 (첫 1회 무료)": {"en": "Continue (first one free)", "ja": "続ける（初回無料）", "zh": "继续（首次免费）"}, "이어하기 (코인 {0})": {"en": "Continue ({0} coins)", "ja": "続ける（コイン{0}）", "zh": "继续（{0} 金币）"}, "처음 한 번만 무료예요 · 부활은 판당 1번": {"en": "Only your first revive is free · 1 revive per game", "ja": "無料は最初の1回だけ・復活は1ゲーム1回", "zh": "仅首次免费 · 每局只能复活1次"}, "코인이 부족해요 (보유 {0})": {"en": "Not enough coins (you have {0})", "ja": "コインが足りません（所持 {0}）", "zh": "金币不足（持有 {0}）"}, "보유 코인 {0}": {"en": "You have {0} coins", "ja": "所持コイン {0}", "zh": "持有金币 {0}"}, " · 부활은 판당 1번": {"en": " · 1 revive per game", "ja": "・復活は1ゲーム1回", "zh": " · 每局只能复活1次"}, "괜찮아요": {"en": "No thanks", "ja": "やめておく", "zh": "不用了"}, "아쉬워요!": {"en": "So close!", "ja": "おしい！", "zh": "好可惜！"}, "다시 도전해 보세요": {"en": "Give it another try", "ja": "もう一度挑戦しよう", "zh": "再挑战一次吧"}, "연속 클리어가 0으로 돌아갔어요": {"en": "Your win streak was reset to 0", "ja": "連続クリアが0に戻りました", "zh": "连续通关已归零"}, "다시 도전": {"en": "Try again", "ja": "再挑戦", "zh": "再次挑战"}, "지도로": {"en": "Map", "ja": "マップへ", "zh": "返回地图"}, "+{0} 코인 획득": {"en": "+{0} coins", "ja": "+{0} コイン獲得", "zh": "获得 +{0} 金币"}, "게임 오버": {"en": "Game Over", "ja": "ゲームオーバー", "zh": "游戏结束"}, "점수": {"en": "Score", "ja": "スコア", "zh": "分数"}, "신기록!": {"en": "New record!", "ja": "新記録！", "zh": "新纪录！"}, "{0}%의 플레이어보다 잘했어요!": {"en": "Better than {0}% of players!", "ja": "{0}%のプレイヤーより上手！", "zh": "超过了{0}%的玩家！"}, "최고 기록 {0}": {"en": "Best {0}", "ja": "ベスト {0}", "zh": "最高纪录 {0}"}, "전체 랭킹 {0}위": {"en": "Global rank #{0}", "ja": "総合ランキング {0}位", "zh": "总排名第{0}名"}, "플레이어": {"en": "Player", "ja": "プレイヤー", "zh": "玩家"}, "닉네임 없음": {"en": "No nickname", "ja": "ニックネーム未設定", "zh": "未设置昵称"}, "{0} · 최고 {1}": {"en": "{0} · Best {1}", "ja": "{0}・ベスト {1}", "zh": "{0} · 最高 {1}"}, "불러오는 중…": {"en": "Loading…", "ja": "読み込み中…", "zh": "加载中…"}, "랭킹 서버에 아직 연결되지 않았어요": {"en": "Can't reach the ranking server yet", "ja": "ランキングサーバーにまだ接続できません", "zh": "暂时无法连接排行榜服务器"}, "랭킹을 불러오지 못했어요": {"en": "Couldn't load the ranking", "ja": "ランキングを読み込めませんでした", "zh": "排行榜加载失败"}, "이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요": {"en": "Online ranking isn't available here, so only your records are shown", "ja": "ここではオンラインランキングが使えないため自分の記録だけ表示します", "zh": "此处无法使用在线排行榜，只显示你的记录"}, "실시간 · {0}명": {"en": "Live · {0} players", "ja": "リアルタイム・{0}人", "zh": "实时 · {0}人"}, " · 이 계정은 보기만 가능": {"en": " · view only", "ja": "・閲覧のみ", "zh": " · 仅可查看"}, "아직 기록이 없어요": {"en": "No records yet", "ja": "まだ記録がありません", "zh": "还没有记录"}, "아직 아무도 없어요. 첫 기록을 남겨보세요!": {"en": "Nobody yet. Be the first!", "ja": "まだ誰もいません。最初の記録を残そう！", "zh": "还没有人。来留下第一条记录吧！"}, "성 {0} · {1}/{2} 칸": {"en": "Castle {0} · {1}/{2}", "ja": "城 {0}・{1}/{2}", "zh": "城堡 {0} · {1}/{2}"}, "실시간 랭킹": {"en": "Live Ranking", "ja": "リアルタイムランキング", "zh": "实时排行榜"}, "닉네임": {"en": "Nickname", "ja": "ニックネーム", "zh": "昵称"}, "닉네임 정하기": {"en": "Choose a nickname", "ja": "ニックネームを決める", "zh": "设置昵称"}, "최대 10자": {"en": "Up to 10 characters", "ja": "10文字まで", "zh": "最多10个字"}, "저장": {"en": "Save", "ja": "保存", "zh": "保存"}, "랭킹에 이 이름으로 올라가요": {"en": "This name appears on the ranking", "ja": "この名前でランキングに載ります", "zh": "排行榜上会显示这个名字"}, "목표 점수": {"en": "Target score", "ja": "目標スコア", "zh": "目标分数"}, "목표 수집": {"en": "Collect", "ja": "目標収集", "zh": "收集目标"}, "뒤로": {"en": "Back", "ja": "戻る", "zh": "返回"}, "닫기": {"en": "Close", "ja": "閉じる", "zh": "关闭"}};
 const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文']];const LOC={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN'};
 let L='ko';
 function t(k,...a){let r=L==='ko'?k:((I18N[k]&&I18N[k][L])||k);a.forEach((v,i)=>{r=r.split('{'+i+'}').join(String(v))});return r}
@@ -417,7 +426,7 @@ const sfx={
  brick(){kick(.4,200,70,.15);tone(660,.1,'triangle',.14,990)},
  boom(){kick(1,90,28,.7);noise(.7,.35,600);noise(.5,.15,5000,.05,'highpass');[12,19,24,31].forEach((s2,i)=>tone(nf(s2),.3,'triangle',.08,0,.08+i*.05))},
 };
-let hapEl=null;function vib(ms){if(!save.vib)return;if(navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}return}try{if(!hapEl){const l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);document.body.append(l);hapEl=l}hapEl.click()}catch(e){}}
+let hapEl=null;function vib(ms){if(!save.vib)return;const HP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(HP){const big=Array.isArray(ms)||ms>=30;try{HP.impact({style:big?'HEAVY':ms>=12?'MEDIUM':'LIGHT'})}catch(e){}if(Array.isArray(ms))setTimeout(()=>{try{HP.impact({style:'MEDIUM'})}catch(e){}},ms[0]+(ms[1]||0));return}if(navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}return}try{if(!hapEl){const l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);document.body.append(l);hapEl=l}hapEl.click()}catch(e){}}
 // 배경음악: 잔잔한 앰비언트 (부드러운 패드 + 오르골 같은 피아노 음, 잔향)
 let bgmStep=0,bgmNext=0,bgmTimer=null,bgmBus=null,lastMel=-1;
 const CH=[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,9]];
@@ -643,7 +652,7 @@ function place(p,gx,gy){
   fx.push(floatText('+'+linePts,midX,midY+CELL*.9,CELL*clamp(.55+Math.log10(linePts)*.12,.6,1),'pts',.18));
   if(n>=2)sfx.praise();
   shake=Math.min(10,3+n*2);
-  if(G.board.every(c=>!c)){G.chance=false;G.perf=(G.perf||0)+1;const pb=1000*G.perf;pts+=pb;setTimeout(()=>{fx.push(floatText('Perfect!',BX+BS/2,BY+BS/2,CELL*1.15,'perfect'));fx.push(floatText('+'+pb,BX+BS/2,BY+BS/2+CELL*1.1,CELL*.9,'pts',.15));sfx.perfect();sfx.boom();burst(BX+BS/2,BY+BS/2,60);top.push(boardFill(pc));
+  if(G.board.every(c=>!c)){vib([40,60,40]);G.chance=false;G.perf=(G.perf||0)+1;const pb=1000*G.perf;pts+=pb;setTimeout(()=>{fx.push(floatText('Perfect!',BX+BS/2,BY+BS/2,CELL*1.15,'perfect'));fx.push(floatText('+'+pb,BX+BS/2,BY+BS/2+CELL*1.1,CELL*.9,'pts',.15));sfx.perfect();sfx.boom();burst(BX+BS/2,BY+BS/2,60);top.push(boardFill(pc));
    if(G.kind==='cls'){G.themeI=(G.themeI||0)+1;setTimeout(()=>{setTheme(THEMES[G.themeI%THEMES.length]);confetti(80)},350);saveClassic()}},380)}
  }else{G.since++;if(G.since>=3)G.combo=0}
  addScore(pts);
@@ -659,7 +668,7 @@ function afterMove(){updFits();saveClassic();updGemHud();
 function checkOver(){if(!G||G.over||mode!=='game')return;const rem=G.tray.filter(p=>p.state!=='used');if(!rem.length)return;if(rem.some(p=>canFit(G.board,p.sh)))return;gameOver()}
 function addScore(pts){G.score+=pts;
  if(G.kind==='cls'){
-  if(G.score>save.best){save.best=G.score;persist()}
+  if(G.score>save.best){save.best=G.score;persist();Rank.soon()}
   let hit=null;while(G.miles<MILES.length&&G.score>=MILES[G.miles][0]){hit=MILES[G.miles];G.miles++}
   if(hit)setTimeout(()=>trophy(hit[1]),G.combo>=2?1400:600);
  }else if(G.cfg.type==='score'){const p=G.score/G.cfg.goal,ms=[.25,.5,.8];while(G.mile<3&&p>=ms[G.mile]){const m=ms[G.mile];G.mile++;if(p<1)setTimeout(()=>ribbon(Math.round(m*100)+'% Done'),300)}}
@@ -706,40 +715,53 @@ function showResult(){const nb=G.score>=G.startBest&&G.score>0;const earn=G.scor
    지금은 Claude 아티팩트의 공유 데이터(db)를 써요.
    나중에 앱으로 낼 때는 이 Rank 객체의 init/watch/flush 세 함수만
    Firebase·Supabase 같은 서버 호출로 바꾸면 나머지는 그대로 동작해요. */
+function loadScripts(list){return list.reduce((p,src)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)})),Promise.resolve())}
+// 깃허브 페이지(웹)에서는 한 번 들어온 뒤 인터넷 없이도 열리게 저장해 둬요
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor&&window.FIREBASE_CONFIG!==undefined){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+addEventListener('online',()=>{Rank.flush&&Rank.flush();if($('rank').classList.contains('on'))renderRank()});addEventListener('offline',()=>{if($('rank').classList.contains('on'))renderRank()});
 function addHist(sc){if(!sc)return;const h=save.hist||[];h.push({s:sc,at:Date.now()});h.sort((a,b)=>b.s-a.s);save.hist=h.slice(0,10);persist()}
 const Rank={db:null,uid:null,list:[],state:'loading',sent:0,busy:false,canWrite:null,
- async init(){if(window.FIREBASE_CONFIG&&window.firebase)return this.initFirebase();try{const c=window.claude;if(!c||!c.use){this.state='off';return renderRank()}
+ async init(){if(window.FIREBASE_CONFIG){try{if(!window.firebase)await loadScripts(['vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'])}catch(e){}if(window.firebase)return this.initFirebase();this.state='offline';this.waitOnline();return renderRank()}try{const c=window.claude;if(!c||!c.use){this.state='off';return renderRank()}
   const[db,us]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!us){this.state='off';return renderRank()}
   this.db=db;this.uid=await us.id();if(!this.uid){this.state='off';return renderRank()}
   try{const w=await us.can('data.write');if(w===false)this.canWrite=false}catch(e){}
   this.watch();this.flush()}catch(e){this.state='off';renderRank()}},
  // 깃허브 페이지 등 바깥에서 돌릴 때: Firebase(익명 로그인 + Firestore)로 누구나 랭킹에 참여
- async initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);const au=firebase.auth();if(!au.currentUser)await au.signInAnonymously();this.uid=au.currentUser.uid;
-  const fs=firebase.firestore();this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch();this.flush()}catch(e){console.error(e);this.errMsg=(e&&(e.code||e.message))||'';this.state='err';renderRank()}},
- watch(){const t=setTimeout(()=>{if(this.state==='loading'||this.state==='cache'){this.state='slow';renderRank()}},10000);
+ async initFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);const au=firebase.auth();
+  const u=au.currentUser||await new Promise(r=>{const un=au.onAuthStateChanged(x=>{un();r(x)})});
+  if(u)this.uid=u.uid;else{if(!navigator.onLine){this.state='offline';this.waitOnline();return renderRank()}await au.signInAnonymously();this.uid=au.currentUser.uid}
+  if(!this.db){const fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}this.db={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};this.canWrite=true;this.watch()}
+  this.flush()}catch(e){console.error(e);if(!navigator.onLine){this.state='offline';this.waitOnline()}else{this.errMsg=(e&&(e.code||e.message))||'';this.state='err'}renderRank()}},
+ waitOnline(){if(this.wo)return;this.wo=1;addEventListener('online',()=>{this.wo=0;this.init()},{once:true})},
+ watch(){const t=setTimeout(()=>{if(this.state==='loading'||this.state==='cache'){this.state=navigator.onLine?'slow':'offline';renderRank()}},10000);
   try{this.db.collection('scores').orderBy('best','desc').limit(100).onSnapshot(s=>{
    this.list=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,nick:String(v.nick||t('플레이어')).slice(0,12),best:Math.max(0,Math.floor(+v.best||0))}});
-   if(!s.metadata.fromCache){clearTimeout(t);this.state='live'}else if(this.state==='loading')this.state='cache';renderRank();updRankLine()},
+   if(!s.metadata.fromCache){clearTimeout(t);this.state='live'}else if(this.state==='loading'||this.state==='offline')this.state='cache';renderRank();updRankLine()},
    e=>{clearTimeout(t);this.errMsg=(e&&(e.code||e.message))||'';this.state='err';renderRank()})}catch(e){clearTimeout(t);this.state='err';renderRank()}},
+ soon(){if(this.tm)return;this.tm=setTimeout(()=>{this.tm=null;this.flush()},12000)},
  myRank(){const i=this.list.findIndex(r=>r.id===this.uid);return i<0?0:i+1},
  async flush(force){if(!this.db||!this.uid||!save.nick||this.busy||this.canWrite===false)return;const b=save.best||0;if(!force&&this.sent>=b)return;this.busy=true;
-  try{const ref=this.db.doc('scores/'+this.uid);const snap=await ref.get();const v=snap.exists?snap.data():{};const cur=+v.best||0,nb=Math.max(b,cur);
-   if(nb!==cur||v.nick!==save.nick)await ref.set({nick:save.nick,best:nb,at:Date.now()});this.sent=b}
+  try{const ref=this.db.doc('scores/'+this.uid);let v={};try{const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j('timeout'),4000))]);v=snap.exists?snap.data():{}}catch(e){}
+   const cur=+v.best||0,nb=Math.max(b,cur);
+   if(nb!==cur||v.nick!==save.nick){const pr=ref.set({nick:save.nick,best:nb,at:Date.now()});if(navigator.onLine)await Promise.race([pr,new Promise(r=>setTimeout(r,6000))]);else pr.catch(()=>{})}this.sent=b}
   catch(e){if(e&&e.code==='invalid_argument')this.canWrite=false}
   this.busy=false;renderRank()}};
-function updRankLine(){const e=$('rRank'),r=Rank.myRank();if(!save.nick){e.textContent=t('닉네임을 정하고 랭킹에 올리기 ›');e.classList.add('rkCta')}else{e.classList.remove('rkCta');e.textContent=r?t('전체 랭킹 {0}위',r):''}}
+function updRankLine(){const e=$('rRank'),r=Rank.myRank();e.classList.remove('rkCta');e.textContent=r?t('전체 랭킹 {0}위',r):''}
 function renderRank(){if(!$('rank').classList.contains('on'))return;const st=$('rkSt'),ol=$('rkList');
  $('rkMe').textContent=t('{0} · 최고 {1}',save.nick||t('닉네임 없음'),save.best||0);
- const msg=t({loading:'불러오는 중…',cache:'불러오는 중…',slow:'랭킹 서버에 아직 연결되지 않았어요',err:'랭킹을 불러오지 못했어요',off:'이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요'}[Rank.state]);
+ const msg=t({loading:'불러오는 중…',cache:'불러오는 중…',offline:'오프라인이에요. 인터넷에 연결되면 랭킹이 업데이트돼요',slow:'랭킹 서버에 아직 연결되지 않았어요',err:'랭킹을 불러오지 못했어요',off:'이 화면에서는 온라인 랭킹을 쓸 수 없어서 내 기록만 보여줘요'}[Rank.state]);
  st.innerHTML='';if(Rank.state==='live'){const i=document.createElement('i');st.append(i,document.createTextNode(' '+t('실시간 · {0}명',Rank.list.length)+(Rank.canWrite===false?t(' · 이 계정은 보기만 가능'):'')))}else st.textContent=msg+(Rank.state==='err'&&Rank.errMsg?' ('+String(Rank.errMsg).slice(0,60)+')':'');
  ol.innerHTML='';
- const rows=Rank.state==='off'||Rank.state==='err'?(save.hist||[]).map(h=>({nick:new Date(h.at).toLocaleDateString(LOC[L]),best:h.s})):Rank.list;
+ const rows=(Rank.state==='off'||Rank.state==='err'||Rank.state==='offline')&&!Rank.list.length?(save.hist||[]).map(h=>({nick:new Date(h.at).toLocaleDateString(LOC[L]),best:h.s})):Rank.list;
  if(!rows.length){const li=document.createElement('div');li.className='rkEmpty';li.textContent=Rank.state==='off'?t('아직 기록이 없어요'):t('아직 아무도 없어요. 첫 기록을 남겨보세요!');ol.append(li);return}
  rows.forEach((r,i)=>{const li=document.createElement('li');if(r.id&&r.id===Rank.uid)li.className='mine';const n=document.createElement('span');n.className='n';n.textContent=i+1;const nm=document.createElement('span');nm.className='nm';nm.textContent=r.nick;const sc=document.createElement('span');sc.className='sc';sc.textContent=r.best.toLocaleString('ko-KR');li.append(n,nm,sc);ol.append(li)});
  const mine=ol.querySelector('.mine');if(mine&&!renderRank.did){renderRank.did=1;mine.scrollIntoView({block:'center'})}}
-function openRank(){renderRank.did=0;$('rank').classList.add('on');renderRank();if(!save.nick)setTimeout(openNick,300)}
-function openNick(){$('nickIn').value=save.nick||'';$('nickM').classList.add('on')}
-function saveNick(){setTimeout(updRankLine,50);const v=$('nickIn').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);if(!v){$('nickIn').focus();return}save.nick=v;persist();$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}Rank.flush(true);renderRank()}
+function openRank(){renderRank.did=0;$('rank').classList.add('on');renderRank();if(!save.nick)setTimeout(()=>openNick(),300)}
+let nickNext=null;
+function openNick(next){nickNext=typeof next==='function'?next:null;const first=!!nickNext;$('nickFirst').style.display=first?'':'none';$('nickX').style.display=first?'none':'';$('nickIn').value=save.nick||'';$('nickM').classList.add('on')}
+function needNick(fn){if(save.nick)return fn();openNick(fn)}
+function saveNick(){setTimeout(updRankLine,50);const v=$('nickIn').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);if(!v){$('nickIn').focus();return}save.nick=v;persist();$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}
+ const me=Rank.list.find(r=>r.id===Rank.uid);if(me)me.nick=v;Rank.flush(true);renderRank();if(nickNext){const f=nickNext;nickNext=null;setTimeout(f,150)}}
 function win(){if(G.over)return;G.over=true;G.lock=true;drag=null;preview=null;
  setTimeout(()=>{$('well').classList.add('on');sfx.win();vib([30,50,30,50,60]);confetti(140)},500);
  setTimeout(()=>{save.adv++;save.streak++;save.coins=(save.coins||0)+25;persist();setTimeout(()=>{toast('<svg width=\"54\" height=\"54\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"#ffc83a\" stroke=\"#c27a00\" stroke-width=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"#ffd95c\" stroke=\"#e59a0c\" stroke-width=\"1.3\"/><path d=\"M12 8v8\" stroke=\"#c27a00\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><ellipse cx=\"8.2\" cy=\"7.4\" rx=\"1.6\" ry=\".9\" fill=\"#fff\" opacity=\".85\" transform=\"rotate(-35 8.2 7.4)\"/></svg>'+t('+{0} 코인',25));sfx.gem()},900);mapAnimNew=true;fadeTo(()=>{hideAll();go('map')})},2800)}
@@ -912,8 +934,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 const btn=(id,fn)=>$(id).addEventListener('click',e=>{audioInit();sfx.tap();vib(5);fn(e)});
 document.addEventListener('pointerdown',()=>{audioInit();if(mode==='splash')leaveSplash()});
 let splashLeft=false;function leaveSplash(){if(splashLeft)return;splashLeft=true;fadeTo(()=>go('home'))}
-btn('bCls',()=>fadeTo(()=>startClassic(!!save.classic)));
-btn('bAdv',()=>{mapAnimNew=false;fadeTo(()=>go('map'))});
+btn('bCls',()=>needNick(()=>fadeTo(()=>startClassic(!!save.classic))));
+btn('bAdv',()=>needNick(()=>{mapAnimNew=false;fadeTo(()=>go('map'))}));
 btn('mapBack',()=>fadeTo(()=>go('home')));
 btn('mapGo',()=>fadeTo(()=>startAdv()));
 btn('advBack',()=>fadeTo(()=>{hideAll();G=null;go('map')}));
@@ -932,14 +954,18 @@ btn('sReplay',()=>fadeTo(()=>{hideAll();if(G&&G.kind==='adv')startAdv();else{sav
 btn('contYes',revive);
 btn('contNo',finish);btn('contX',finish);
 btn('rAgain',()=>fadeTo(()=>{hideAll();if(G&&G.kind==='adv')startAdv();else startClassic(false)}));
-btn('bRank',openRank);btn('rkX',()=>$('rank').classList.remove('on'));btn('rkNick',openNick);btn('nickOk',saveNick);btn('nickX',()=>{$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}});$('nickM').addEventListener('click',e=>{if(e.target.id==='nickM'){$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}}});
+btn('bRank',openRank);btn('rkX',()=>$('rank').classList.remove('on'));btn('rkNick',openNick);btn('nickOk',saveNick);btn('nickX',()=>{$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}});$('nickM').addEventListener('click',e=>{if(!nickNext&&e.target.id==='nickM'){$('nickM').classList.remove('on');try{$('nickIn').blur()}catch(e){}}});
 $('nickF').addEventListener('submit',e=>{e.preventDefault();saveNick()});
 $('rank').addEventListener('click',e=>{if(e.target.id==='rank')$('rank').classList.remove('on')});
-$('rRank').addEventListener('click',()=>{if(!save.nick){sfx.tap();openNick()}});
+
 btn('rHome',()=>fadeTo(()=>{const adv=G&&G.kind==='adv';hideAll();G=null;go(adv?'map':'home')}));
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){try{AC.suspend()}catch(e){}}else{try{AC.resume().catch(()=>{})}catch(e){}}});
-addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}});
-for(const ev of ['touchend','click'])document.addEventListener(ev,()=>{if(AC&&AC.state!=='running')audioInit()},true);
+// 앱을 나갔다 오면 소리 엔진을 새로 만들어요 (아이폰은 돌아온 뒤 소리가 조용히 죽어 있는 경우가 있어서)
+let audioStale=false;
+function audioReset(){try{clearInterval(bgmTimer)}catch(e){}bgmTimer=null;bgmBus=null;noiseBuf=null;const old=AC;AC=null;try{old&&old.close&&old.close()}catch(e){}}
+function goAway(){if(document.hidden||!document.hasFocus||true){audioStale=true;try{AC&&AC.suspend()}catch(e){}if(G&&G.kind==='cls')saveClassic();Rank.flush()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)goAway()});
+addEventListener('pagehide',goAway);
+for(const ev of ['pointerdown','touchend','click'])document.addEventListener(ev,()=>{if(audioStale||(AC&&AC.state!=='running')){audioStale=false;audioReset();audioInit()}},true);
 
 /* ================= 시작 ================= */
 function start(d){loadSave(d);{const nl=(navigator.language||'ko').slice(0,2);L=save.lang||(['ko','en','ja','zh'].includes(nl)?nl:'en')}buildLangs();layout();initBg();initSplash();Rank.init();
